@@ -113,7 +113,7 @@ const ABOUT = `
       <p>Brand identity<br>UI/UX design<br>Prototyping<br>Web design<br>Game interface</p>
       <h2>Education</h2>
       <p>ISAMM, Institut Supérieur des Arts Multimédia de la Manouba<br>Lycée Béchir Nabhani</p>
-      <a class="btn" href="assets/Tessnim-Hamrouni-CV.pdf" download>Download CV</a>
+      <a class="btn" href="assets/Tessnim-Hamrouni-CV-FR-v2.pdf" download>Download CV</a>
     </div>
   </div>
 `;
