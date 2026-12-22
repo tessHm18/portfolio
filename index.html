@@ -10,10 +10,6 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<button id="soundToggle" type="button" aria-pressed="false" aria-label="Toggle background sound">
-  <span class="sound-icon" aria-hidden="true">🔇</span>
-  <span class="sound-text">Sound off</span>
-</button>
   <!-- Geometric starburst backdrop matching the mockup -->
   <div class="bg-burst" aria-hidden="true"></div>
 
@@ -23,12 +19,12 @@
       <nav class="topnav" aria-label="Primary">
         <button type="button" class="link-btn" data-open="about">About</button>
         <button type="button" class="link-btn" data-open="contact">Contact</button>
-       
+        <button type="button" class="sound-btn" id="soundToggle" aria-pressed="false">Sound off</button>
       </nav>
     </header>
 
     <main class="stage" id="player">
-      <!-- Left column: metadata card, CTA, and vinyl rack -->
+      <!-- Left column: cream metadata card, CTA, and 2x3 vinyl rack -->
       <section class="left-col">
         <div class="meta-card" id="metaCard">
           <div class="meta-line" id="metaTitle">DONCAT COFFEE</div>
@@ -39,23 +35,10 @@
 
         <div class="cta-row">
           <button type="button" class="play-record-btn" id="playRecordBtn">PLAY THE RECORD</button>
-          <button type="button" class="open-project-btn" id="open">Open project →</button>
+          <button type="button" class="open-project-btn" id="open" hidden>Open project →</button>
         </div>
 
         <div class="discs" id="discs" aria-label="Draggable vinyl records"></div>
-
-        <!-- Dedicated vinyl-style quick triggers for About & Contact -->
-        <div class="extra-vinyl-row" aria-label="Profile vinyls">
-          <button type="button" class="vinyl-pill" data-open="about">
-            <span class="vinyl-pill-disc vinyl-pill-about" aria-hidden="true"></span>
-            <span>About vinyl</span>
-          </button>
-          <button type="button" class="vinyl-pill" data-open="contact">
-            <span class="vinyl-pill-disc vinyl-pill-contact" aria-hidden="true"></span>
-            <span>Contact vinyl</span>
-          </button>
-        </div>
-
         <p class="hint" id="hint">Drag a record onto the turntable or click one to spin.</p>
       </section>
 
@@ -93,7 +76,7 @@
       <div id="panelBody"></div>
     </div>
   </aside>
-
+<audio id="bgMusic" src="assets/aruarian dance.mp3" loop preload="metadata"></audio>
   <script src="script.js"></script>
 </body>
 </html>
