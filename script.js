@@ -120,7 +120,7 @@ const ABOUT = `
 
 const CONTACT = `
   <div class="contact-wrap">
-    <img class="contact-vinyl" src="assets/about.png" alt="Contact vinyl">
+    <img class="contact-vinyl" src="assets/contactt.png" alt="Contact vinyl">
     <div class="glass contact-glass">
       <p class="contact-title">CONTACT</p>
       <h2 class="contact-heading">Let's work together</h2>
