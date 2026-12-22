@@ -158,7 +158,7 @@ function ensureBgMusic() {
   if (!bgMusic) {
     bgMusic = document.createElement("audio");
     bgMusic.id = "bgMusic";
-    bgMusic.src = "assets/soundtrack.mp3";
+    bgMusic.src = "assets/aruarian dance.mp3";
     bgMusic.loop = true;
     bgMusic.preload = "metadata";
     bgMusic.volume = 0;
