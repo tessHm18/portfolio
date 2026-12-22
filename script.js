@@ -1,6 +1,3 @@
-/* ===== Edit your 6 vinyl records (3 core projects + 3 extra slots) =====
-   Set img to "" to use the CSS-drawn record with your own label (no artist labels).
-   If you add your own PNGs in assets/records/, use relative paths like "assets/records/doncat.png". */
 const TRACKS = [
   {
     name: "Doncat Coffee",
@@ -8,6 +5,7 @@ const TRACKS = [
     c: "#F7A6C2",
     label: "#FFF0F5",
     img: "assets/records/green.png",
+    audio: "assets/audio/doncat-coffee.mp3",
     tools: "Illustrator, Photoshop",
     intro: "Meet DONCAT, a playful visual identity born from the unexpected pairing of a curious black cat and a frosted blue donut. Set against a punchy bubblegum-pink canvas, the brand leans into bold geometric silhouettes, high-contrast linework, and expressive character design to feel immediately recognizable.",
     problem: "A new coffee shop needs a brand that feels playful yet credible.",
@@ -32,14 +30,17 @@ const TRACKS = [
     c: "#86EFAC",
     label: "#F2FFF6",
     img: "assets/records/teal.png",
+    audio: "assets/audio/doncat-app.mp3",
     tools: "Figma",
     intro: "Designed in Figma, the DONCAT App turns the coffee shop's bold visual identity into a clean, intuitive mobile experience. With clear user flows, reusable components, and an interactive prototype, customers can order their favorite donuts and drinks in just a few taps—no waiting in line.",
     problem: "Customers want to order quickly without waiting in line.",
     process: ["User flow and wireframes", "Design system and components", "Interactive Figma prototype"],
     gallery: [
       { src: "assets/records/Plan de travail 1.png", alt: "Doncat App - Hero / Brand Banner" },
-      { src: "assets/records/Group 21.png", alt: "Doncat App - Donut Menu Screens (Pink Sprinkle, Choco Dizzle, Pistachio Swirl, Red Velvet)" },
+      { src: "assets/records/Group 21.png", alt: "Doncat App - Donut Menu Screens" },
       { src: "assets/records/Group 22.png", alt: "Doncat App - Donut Detail & Quantity Screens" },
+      { src: "assets/records/Group 23.png", alt: "Doncat App - Drinks Carousel Screens" },
+      { src: "assets/records/Group 24.png", alt: "Doncat App - Drinks Detail Screens" },
       { src: "assets/records/main.png", alt: "Doncat App - Welcome Screen" },
       { src: "assets/records/iPhone 13 & 14 - 3.png", alt: "Doncat App - Delivery Screen" },
       { src: "assets/records/iPhone 13 & 14 - 2.png", alt: "Doncat App - Checkout Screen" },
@@ -52,6 +53,7 @@ const TRACKS = [
     c: "#5FD6CC",
     label: "#E9FFFD",
     img: "assets/records/pink.png",
+    audio: "assets/audio/cj-subway.mp3",
     tools: "Unity",
     layout: "subway",
     subtitle: "Subway Surfers-style 3D endless runner (in progress)",
@@ -83,6 +85,7 @@ const TRACKS = [
     c: "#F5F7FA",
     label: "#FFFFFF",
     img: "assets/records/orange.png",
+    audio: "assets/audio/contact.mp3",
     tools: "Tunisia · Remote · Email",
     intro: "Experimental typographic posters and zine spreads.",
     problem: "Balance dense captions with high-contrast hierarchy.",
@@ -94,6 +97,7 @@ const TRACKS = [
     c: "#F2A41F",
     label: "#FFF7E0",
     img: "assets/records/purple.png",
+    audio: "assets/audio/about.mp3",
     tools: "ISAMM · Branding · UI/UX · Web",
     intro: "Short UI micro-interactions paired with tactile sound cues.",
     problem: "Keep motion crisp under 300ms without audio fatigue.",
@@ -113,14 +117,14 @@ const ABOUT = `
       <p>Brand identity<br>UI/UX design<br>Prototyping<br>Web design<br>Game interface</p>
       <h2>Education</h2>
       <p>ISAMM, Institut Supérieur des Arts Multimédia de la Manouba<br>Lycée Béchir Nabhani</p>
-      <a class="btn" href="assets/Tessnim-Hamrouni-CV-FR-v2.pdf" download>Download CV</a>
+      <a class="btn" href="assets/Tessnim-Hamrouni-CV.pdf" download>Download CV</a>
     </div>
   </div>
 `;
 
 const CONTACT = `
   <div class="contact-wrap">
-    <img class="contact-vinyl" src="assets/contact.png" alt="Contact vinyl">
+    <img class="contact-vinyl" src="assets/about.png" alt="Contact vinyl">
     <div class="glass contact-glass">
       <p class="contact-title">CONTACT</p>
       <h2 class="contact-heading">Let's work together</h2>
@@ -147,85 +151,42 @@ let progress = 0;
 let openTimer = null;
 let tickId = null;
 
-// Background soundtrack (requires <audio id="bgMusic" src="assets/soundtrack.mp3" loop preload="metadata"></audio> in index.html)
-const BG_VOLUME = 0.25;
-const BG_DUCK_VOLUME = 0.05;
-let bgMusic = $("#bgMusic");
+// Audio par vinyle
+const TRACK_VOLUME = 0.25;
+const trackAudio = new Audio();
+trackAudio.loop = true;
+trackAudio.preload = "metadata";
+trackAudio.volume = TRACK_VOLUME;
 let soundEnabled = false;
-let fadeRafId = null;
 
-function ensureBgMusic() {
-  if (!bgMusic) {
-    bgMusic = document.createElement("audio");
-    bgMusic.id = "bgMusic";
-    bgMusic.src = "assets/aruarian dance.mp3";
-    bgMusic.loop = true;
-    bgMusic.preload = "metadata";
-    bgMusic.volume = 0;
-    document.body.appendChild(bgMusic);
+function syncTrackAudio(resetTime = false) {
+  const track = TRACKS[current];
+  if (!soundEnabled || !isPlaying || !track || !track.audio) {
+    trackAudio.pause();
+    return;
   }
-  return bgMusic;
+  if (!trackAudio.src.endsWith(track.audio)) {
+    trackAudio.src = track.audio;
+  }
+  if (resetTime) trackAudio.currentTime = 0;
+  trackAudio.play().catch((err) => {
+    console.warn("Track audio playback blocked:", err);
+  });
 }
 
-function fadeAudioVolume(audio, target, durationMs = 450, pauseAtEnd = false) {
-  if (!audio) return;
-  cancelAnimationFrame(fadeRafId);
-  const start = audio.volume;
-  const diff = target - start;
-  const startTime = performance.now();
-
-  function step(now) {
-    const t = Math.min(1, (now - startTime) / durationMs);
-    audio.volume = Math.max(0, Math.min(1, start + diff * t));
-    if (t < 1) {
-      fadeRafId = requestAnimationFrame(step);
-    } else if (pauseAtEnd && target === 0) {
-      audio.pause();
-    }
-  }
-
-  fadeRafId = requestAnimationFrame(step);
-}
-
-function syncSoundtrackWithRecord(recordPlaying) {
-  if (!soundEnabled || !bgMusic) return;
-  if (recordPlaying) {
-    fadeAudioVolume(bgMusic, BG_DUCK_VOLUME, 300, false);
-  } else {
-    if (bgMusic.paused) bgMusic.play().catch(() => {});
-    fadeAudioVolume(bgMusic, BG_VOLUME, 500, false);
-  }
-}
-
-async function setSound(on) {
+function setSound(on) {
   const btn = $("#soundToggle");
-  const audio = ensureBgMusic();
-  // Inside setSound(on):
-const icon = btn.querySelector(".sound-icon");
-const label = btn.querySelector(".sound-text");
-if (icon) icon.textContent = on ? "🔊" : "🔇";
-if (label) label.textContent = on ? "Sound on" : "Sound off";
-
-  if (on) {
-    audio.volume = 0;
-    try {
-      await audio.play();
-      soundEnabled = true;
-      btn.setAttribute("aria-pressed", "true");
-      btn.textContent = "Sound on";
-      fadeAudioVolume(audio, isPlaying ? BG_DUCK_VOLUME : BG_VOLUME, 600, false);
-    } catch (err) {
-      console.warn("Soundtrack playback blocked:", err);
-      soundEnabled = false;
-      btn.setAttribute("aria-pressed", "false");
-      btn.textContent = "Sound off";
-    }
+  soundEnabled = Boolean(on);
+  btn.setAttribute("aria-pressed", String(soundEnabled));
+  const icon = btn.querySelector(".sound-icon");
+  const label = btn.querySelector(".sound-text");
+  if (icon && label) {
+    icon.textContent = soundEnabled ? "🔊" : "🔇";
+    label.textContent = soundEnabled ? "Sound on" : "Sound off";
   } else {
-    soundEnabled = false;
-    btn.setAttribute("aria-pressed", "false");
-    btn.textContent = "Sound off";
-    fadeAudioVolume(audio, 0, 350, true);
+    btn.textContent = soundEnabled ? "Sound on" : "Sound off";
   }
+  syncTrackAudio(false);
 }
 
 function renderDiscContent(targetSpin, track) {
@@ -265,7 +226,7 @@ function setPlayingState(playFlag) {
   isPlaying = playFlag;
   player.classList.toggle("playing", isPlaying);
   playPauseBtn.textContent = isPlaying ? "❚❚" : "▶";
-  syncSoundtrackWithRecord(isPlaying);
+  syncTrackAudio(false);
 }
 
 function playTrack(index, resetProgress = true) {
@@ -283,7 +244,10 @@ function playTrack(index, resetProgress = true) {
   scrubber.value = String(progress);
 
   updateMeta(track, "Now spinning");
-  setPlayingState(true);
+  isPlaying = true;
+  player.classList.add("playing");
+  playPauseBtn.textContent = "❚❚";
+  syncTrackAudio(resetProgress);
   startProgressLoop();
 
   if (hint) hint.style.opacity = "0";
@@ -444,7 +408,7 @@ openBtn.addEventListener("click", () => {
         <section class="subway-block">
           <h2>Key Features</h2>
           <ul class="subway-features">
-            ${m.features.map((f) => `<li><strong>${f.label}:</strong>${f.text}</li>`).join("")}
+            ${m.features.map((f) => `<li><strong>${f.label}:</strong> ${f.text}</li>`).join("")}
           </ul>
         </section>
 
