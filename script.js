@@ -41,7 +41,7 @@ const TRACKS = [
       { src: "assets/records/Group 21.png", alt: "Doncat App - Donut Menu Screens (Pink Sprinkle, Choco Dizzle, Pistachio Swirl, Red Velvet)" },
       { src: "assets/records/Group 22.png", alt: "Doncat App - Donut Detail & Quantity Screens" },
       { src: "assets/records/Group 23.png", alt: "Doncat App - Drink Menu Screens (Purple Dream, Chocolate Mocha, Vanilla Cloud, Matcha Bliss)" },
-      { src: "assets/records/Group 24.jpg", alt: "Doncat App - Drink Detail & Quantity Screens" },
+      { src: "assets/records/Group 24.png", alt: "Doncat App - Drink Detail & Quantity Screens" },
       { src: "assets/records/main.png", alt: "Doncat App - Welcome Screen" },
       { src: "assets/records/iPhone 13 & 14 - 3.png", alt: "Doncat App - Delivery Screen" },
       { src: "assets/records/iPhone 13 & 14 - 2.png", alt: "Doncat App - Checkout Screen" },
