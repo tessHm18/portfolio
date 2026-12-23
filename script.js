@@ -90,7 +90,7 @@ const TRACKS = [
     problem: "Build an atmospheric floating-island diorama where imported assets read as one cohesive night scene.",
     process: ["Sketchfab asset sourcing and cleanup", "Scene layout, texturing, and LED/waterfall lighting", "Purple night render and lantern compositing"],
     gallery: [
-      { src: "assets/records/castle.jpg", alt: "Floating Japanese Sky Temple - Blender night diorama render" }
+      { src: "assets/records/castle.png", alt: "Floating Japanese Sky Temple - Blender night diorama render" }
     ],
     credits: "[model name, creator, license]"
   },
