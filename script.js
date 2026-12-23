@@ -80,6 +80,21 @@ const TRACKS = [
     }
   },
   {
+    name: "Floating Japanese Sky Temple",
+    domain: "3D / Blender",
+    c: "#6D4AFF",
+    label: "#F3E8FF",
+    img: "assets/records/yellow.png",
+    tools: "Blender · Sketchfab",
+    intro: "A night-time fantasy diorama built around a Japanese castle on a floating island. I developed the Japanese fantasy theme and imported 3D models from Sketchfab, then textured them, arranged the whole scene, and set up the lighting in Blender—combining a glowing waterfall, an LED-lit island edge, floating lanterns, a crescent moon, and purple night lighting.",
+    problem: "Build an atmospheric floating-island diorama where imported assets read as one cohesive night scene.",
+    process: ["Sketchfab asset sourcing and cleanup", "Scene layout, texturing, and LED/waterfall lighting", "Purple night render and lantern compositing"],
+    gallery: [
+      { src: "assets/records/castle.jpg", alt: "Floating Japanese Sky Temple - Blender night diorama render" }
+    ],
+    credits: "[model name, creator, license]"
+  },
+  {
     name: "Contact",
     domain: "Internships & Collaborations",
     c: "#F5F7FA",
@@ -149,7 +164,7 @@ let progress = 0;
 let openTimer = null;
 let tickId = null;
 
-// Background soundtrack (requires <audio id="bgMusic" src="assets/soundtrack.mp3" loop preload="metadata"></audio> in index.html)
+// Background soundtrack (requires <audio id="bgMusic" src="assets/aruarian dance.mp3" loop preload="metadata"></audio> in index.html)
 const BG_VOLUME = 0.25;
 const BG_DUCK_VOLUME = 0.05;
 let bgMusic = $("#bgMusic");
@@ -160,7 +175,7 @@ function ensureBgMusic() {
   if (!bgMusic) {
     bgMusic = document.createElement("audio");
     bgMusic.id = "bgMusic";
-    bgMusic.src = "assets/aruarian dance.mp3";
+    bgMusic.src = encodeURI("assets/aruarian dance.mp3");
     bgMusic.loop = true;
     bgMusic.preload = "metadata";
     bgMusic.volume = 0;
@@ -199,33 +214,37 @@ function syncSoundtrackWithRecord(recordPlaying) {
   }
 }
 
+function renderSoundButton(btn, on) {
+  btn.setAttribute("aria-pressed", String(on));
+  const icon = btn.querySelector(".sound-icon");
+  const label = btn.querySelector(".sound-text");
+  if (icon && label) {
+    icon.textContent = on ? "🔊" : "🔇";
+    label.textContent = on ? "Sound on" : "Sound off";
+  } else {
+    btn.textContent = on ? "Sound on" : "Sound off";
+  }
+}
+
 async function setSound(on) {
   const btn = $("#soundToggle");
   const audio = ensureBgMusic();
-  // Inside setSound(on):
-const icon = btn.querySelector(".sound-icon");
-const label = btn.querySelector(".sound-text");
-if (icon) icon.textContent = on ? "🔊" : "🔇";
-if (label) label.textContent = on ? "Sound on" : "Sound off";
 
   if (on) {
     audio.volume = 0;
     try {
       await audio.play();
       soundEnabled = true;
-      btn.setAttribute("aria-pressed", "true");
-      btn.textContent = "Sound on";
+      renderSoundButton(btn, true);
       fadeAudioVolume(audio, isPlaying ? BG_DUCK_VOLUME : BG_VOLUME, 600, false);
     } catch (err) {
       console.warn("Soundtrack playback blocked:", err);
       soundEnabled = false;
-      btn.setAttribute("aria-pressed", "false");
-      btn.textContent = "Sound off";
+      renderSoundButton(btn, false);
     }
   } else {
     soundEnabled = false;
-    btn.setAttribute("aria-pressed", "false");
-    btn.textContent = "Sound off";
+    renderSoundButton(btn, false);
     fadeAudioVolume(audio, 0, 350, true);
   }
 }
@@ -446,7 +465,7 @@ openBtn.addEventListener("click", () => {
         <section class="subway-block">
           <h2>Key Features</h2>
           <ul class="subway-features">
-            ${m.features.map((f) => `<li><strong>${f.label}:</strong>${f.text}</li>`).join("")}
+            ${m.features.map((f) => `<li><strong>${f.label}:</strong> ${f.text}</li>`).join("")}
           </ul>
         </section>
 
@@ -495,6 +514,7 @@ openBtn.addEventListener("click", () => {
       </div>
       <div class="board-hero-text">
         <p>${p.intro}</p>
+        ${p.credits ? `<p class="board-credits">3D model credits (Sketchfab): ${p.credits}</p>` : ""}
       </div>
     </div>
 
